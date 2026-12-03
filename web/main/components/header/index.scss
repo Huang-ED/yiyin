@@ -45,7 +45,8 @@
 
     &.app-header-maximize {
       padding: 0 !important;
-      display: inline-flex;
+      // 需覆盖全局 #app .button 的 display: inline-block（ID 选择器优先级更高），图标才能居中
+      display: inline-flex !important;
       align-items: center;
       justify-content: center;
     }
