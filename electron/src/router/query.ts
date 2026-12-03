@@ -29,6 +29,14 @@ r.listen(routerConfig.resetConfig, async () => {
 
 r.listen(routerConfig.miniSize, async () => BrowserWindow.getFocusedWindow()?.minimize?.())
 
+// 最大化 / 还原 切换
+r.listen(routerConfig.maximize, async () => {
+  const win = BrowserWindow.getFocusedWindow()
+  if (!win) return
+  if (win.isMaximized()) win.unmaximize()
+  else win.maximize()
+})
+
 r.listen(routerConfig.closeApp, async () => app.quit())
 
 r.listen(routerConfig.getFontList, async () => config.font.map)

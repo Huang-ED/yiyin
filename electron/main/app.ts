@@ -155,12 +155,15 @@ export default class Application {
     }
 
     if (import.meta.env.PROD) {
+      // 默认尺寸作为最小尺寸（界面按此尺寸设计），允许放大 / 最大化
       opts.minWidth = opts.width
       opts.minHeight = opts.height
-      opts.maxWidth = opts.width
-      opts.maxHeight = opts.height
     }
 
     this.win = await createWindow('main', opts)
+
+    // 同步最大化状态到页面，用于切换标题栏按钮图标（双击标题栏、Win+↑ 等方式也能同步）
+    this.win.on('maximize', () => this.win?.webContents.send(routerConfig.on.maximizeChange, true))
+    this.win.on('unmaximize', () => this.win?.webContents.send(routerConfig.on.maximizeChange, false))
   }
 }

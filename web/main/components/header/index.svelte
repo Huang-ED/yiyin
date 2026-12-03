@@ -11,6 +11,13 @@
     window.api.miniSize()
   }
 
+  let maximized = false
+  window.api['on:maximizeChange']((v: boolean) => { maximized = v })
+
+  function toggleMaximize() {
+    window.api.maximize()
+  }
+
   function closeApp() {
     window.api.closeApp()
   }
@@ -83,6 +90,20 @@
     </Popover>
 
     <div class='no-drag button app-header-button' on:click={miniSizeWindow} on:keypress role='button' tabindex='-1'>-</div>
+    <div
+      class='no-drag button app-header-button app-header-maximize'
+      title={maximized ? '还原' : '最大化'}
+      on:click={toggleMaximize}
+      on:keypress
+      role='button'
+      tabindex='-1'
+    >
+      {#if maximized}
+        <svg class='icon' viewBox='0 0 16 16' width='12' height='12' fill='none' stroke='currentColor' stroke-width='1.4'><rect x='1.5' y='4.5' width='10' height='10' /><path d='M4.5 4.5V1.5h10v10h-3' /></svg>
+      {:else}
+        <svg class='icon' viewBox='0 0 16 16' width='12' height='12' fill='none' stroke='currentColor' stroke-width='1.4'><rect x='1.5' y='1.5' width='13' height='13' /></svg>
+      {/if}
+    </div>
     <div class='no-drag button app-header-button' on:click={closeApp} on:keypress role='button' tabindex='-1'>x</div>
   </div>
 </div>

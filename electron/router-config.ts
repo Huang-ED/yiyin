@@ -11,6 +11,7 @@ export default {
   addFont: 'addFont',
   delFont: 'delFont',
   miniSize: 'miniSize',
+  maximize: 'maximize',
   closeApp: 'closeApp',
   getExitInfo: 'getExitInfo',
   uploadExifImg: 'uploadExifImg',
@@ -34,5 +35,6 @@ export default {
     assetsUpdate: 'on:assetsUpdate',
     genTextImg: 'on:genTextImg',
     genMainImgShadow: 'on:genMainImgShadow',
+    maximizeChange: 'on:maximizeChange',
   },
 }

@@ -43,6 +43,13 @@
       }
     }
 
+    &.app-header-maximize {
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     &.app-header-star {
       padding: 0 0 !important;
       line-height: 32px;
