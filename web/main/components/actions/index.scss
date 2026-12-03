@@ -309,6 +309,29 @@
         color: #8f9094;
       }
 
+      .img-item-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        .img-item-meta-text {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .db-icon-edit {
+          flex-shrink: 0;
+          cursor: pointer;
+
+          &:hover {
+            color: var(--active-color);
+          }
+        }
+      }
+
       .img-item-faild-msg {
         max-height: 30px;
         overflow-y: auto;

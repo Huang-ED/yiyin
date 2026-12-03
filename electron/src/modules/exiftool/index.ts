@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer'
 
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
+import { join, parse as parsePath } from 'node:path'
 import { Logger } from '@modules/logger'
 import paths from '@src/path'
 
@@ -22,6 +23,64 @@ export class ExifTool {
     this.path = path
     this.hasExiftool = fs.existsSync(paths.exiftool)
     this.init()
+  }
+
+  /**
+   * 将标题 / 地点写入照片元数据，空值表示删除对应标签
+   * - 标题: XMP dc:title、IFD0 XPTitle（Windows 资源管理器“标题”）、IPTC ObjectName
+   * - 地点: XMP iptcCore:Location、IPTC Sub-location
+   * 首次修改前会把原图复制到同目录 backup/<文件名>_original<扩展名>，已有备份不会被覆盖
+   */
+  static writeTitlePlace(imgPath: string, meta: { title?: string, place?: string }) {
+    if (!fs.existsSync(paths.exiftool)) {
+      throw new Error('未找到 ExifTool，无法写入照片信息')
+    }
+
+    if (!fs.existsSync(imgPath)) {
+      throw new Error(`图片不存在: ${imgPath}`)
+    }
+
+    // 参数文件按行分隔，去掉换行避免拆成多个参数
+    const clean = (v?: string) => (v || '').replace(/[\r\n]+/g, ' ').trim()
+    const title = clean(meta.title)
+    const place = clean(meta.place)
+
+    const { dir, name, ext } = parsePath(imgPath)
+    const backupDir = join(dir, 'backup')
+    const backupPath = join(backupDir, `${name}_original${ext}`)
+    if (!fs.existsSync(backupPath)) {
+      fs.mkdirSync(backupDir, { recursive: true })
+      fs.copyFileSync(imgPath, backupPath)
+      const stat = fs.statSync(imgPath)
+      fs.utimesSync(backupPath, stat.atime, stat.mtime)
+      log.info('已备份原图 %s -> %s', imgPath, backupPath)
+    }
+
+    const args = ['-q', '-q', '-m', '-overwrite_original', '-charset', 'iptc=UTF8']
+    if (title || place) {
+      args.push('-IPTC:CodedCharacterSet=UTF8')
+    }
+    args.push(
+      `-XMP-dc:Title=${title}`,
+      `-IFD0:XPTitle=${title}`,
+      `-IPTC:ObjectName=${title}`,
+      `-XMP-iptcCore:Location=${place}`,
+      `-IPTC:Sub-location=${place}`,
+      imgPath,
+    )
+
+    try {
+      // 与读取一致：通过 stdin 以 UTF-8 参数文件传入，支持中文路径与中文内容
+      execSync(`"${paths.exiftool}" -charset filename=utf8 -@ -`, {
+        input: args.join('\n'),
+        stdio: ['pipe', 'pipe', 'pipe'],
+      })
+    }
+    catch (e: any) {
+      throw new Error((e?.stderr?.toString() || e?.message || String(e)).trim())
+    }
+
+    log.info('已写入照片信息 %s 标题: %s 地点: %s', imgPath, title || '-', place || '-')
   }
 
   private init() {

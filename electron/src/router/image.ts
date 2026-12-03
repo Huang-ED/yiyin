@@ -78,4 +78,10 @@ r.listen<string>(routerConfig.getExitInfo, async (imgPath) => {
   return tool.parse()
 })
 
+// 写入标题 / 地点到照片，返回重新读取的相机信息
+r.listen<{ path: string, title: string, place: string }>(routerConfig.setImgMeta, async (data) => {
+  ExifTool.writeTitlePlace(data.path, { title: data.title, place: data.place })
+  return new ExifTool(data.path).parse()
+})
+
 export default r

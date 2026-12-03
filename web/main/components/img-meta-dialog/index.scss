@@ -1,0 +1,39 @@
+.img-meta-dialog {
+  .img-meta-name {
+    margin-bottom: 12px;
+    font-weight: bold;
+    color: #515255;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .action-item {
+    margin-bottom: 10px;
+  }
+
+  .text-input {
+    width: 100%;
+  }
+
+  .img-meta-tip {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #8f9094;
+  }
+
+  footer {
+    margin-top: 20px;
+    text-align: right;
+
+    .button {
+      padding: 5px 20px;
+
+      &.disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+    }
+  }
+}

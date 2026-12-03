@@ -14,6 +14,7 @@ export default {
   maximize: 'maximize',
   closeApp: 'closeApp',
   getExitInfo: 'getExitInfo',
+  setImgMeta: 'setImgMeta',
   uploadExifImg: 'uploadExifImg',
   pathInfo: 'pathInfo',
   logoList: 'logoList',

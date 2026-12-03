@@ -8,6 +8,7 @@
 
   import { smoothIncrement } from '@web/util/util'
 
+  import ImgMetaDialog from '../img-meta-dialog/index.svelte'
   import './index.scss'
 
   export let fileInfoList: IFileInfo[] = []
@@ -359,6 +360,48 @@
     return info.data
   }
 
+  // 编辑标题 / 地点（写入照片元数据）
+  let metaEditId = ''
+  let metaVisible = false
+  let metaSaving = false
+
+  $: metaEditRecord = imgInfoRecord[metaEditId]
+
+  function openMetaEdit(id: string) {
+    metaEditId = id
+    metaVisible = true
+  }
+
+  async function saveMeta(e: CustomEvent<{ title: string, place: string }>) {
+    const id = metaEditId
+    const record = imgInfoRecord[id]
+    if (!record) return
+
+    metaSaving = true
+    try {
+      const res = await window.api.setImgMeta({ path: record.path, ...e.detail })
+      if (res.code !== 0) {
+        Message.error(`写入失败！${res.message || ''}`)
+        return
+      }
+
+      if (imgInfoRecord[id]) {
+        imgInfoRecord[id].exif = res.data || undefined
+      }
+      metaVisible = false
+      Message.success('已写入照片')
+
+      // 当前预览的就是这张图时，刷新预览
+      if (id === selectedId && $config.options.preview_show) {
+        clearTimeout(previewTimer)
+        updatePreview()
+      }
+    }
+    finally {
+      metaSaving = false
+    }
+  }
+
   async function cpExif(id: string) {
     if (!imgInfoRecord[id] || !imgInfoRecord[id].exif) {
       return Message.error('图片信息不存在！！')
@@ -661,6 +704,22 @@
                   {/await}
                 </div>
 
+                {#if record.exif !== null}
+                  <div class='img-item-info img-item-meta'>
+                    <span class='img-item-meta-text' title='标题: {record.exif?.Title || '—'}  地点: {record.exif?.Place || '—'}'>
+                      标题: {record.exif?.Title || '—'} · 地点: {record.exif?.Place || '—'}
+                    </span>
+                    <i
+                      class='icon db-icon-edit'
+                      title='编辑标题 / 地点'
+                      on:click={() => openMetaEdit(i.id)}
+                      on:keypress
+                      role='button'
+                      tabindex='-1'
+                    ></i>
+                  </div>
+                {/if}
+
                 <div class='img-item-faild-msg'>
                   {record.faildMsg}
                 </div>
@@ -670,6 +729,15 @@
         </div>
       </div>
     </div>
+
+    <ImgMetaDialog
+      bind:visible={metaVisible}
+      name={metaEditRecord?.name || ''}
+      title={metaEditRecord?.exif?.Title || ''}
+      place={metaEditRecord?.exif?.Place || ''}
+      saving={metaSaving}
+      on:save={saveMeta}
+    />
 
     <div class='task-action'>
       <ActionItem title='图片数量'>{fileInfoList.length}</ActionItem>
