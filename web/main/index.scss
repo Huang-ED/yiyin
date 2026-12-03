@@ -21,6 +21,10 @@
   .body {
     margin-top: 20px;
     flex: 1;
+    // 作为纵向 flex 容器并限制最小高度，使 .content 只占剩余空间，图片过多时在列表内滚动，而不是把底部按钮挤出窗口
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
 
   .content {
@@ -35,6 +39,7 @@
   }
 
   .button-wrap {
+    flex-shrink: 0;
     margin-top: 20px;
     text-align: center;
     user-select: none;
