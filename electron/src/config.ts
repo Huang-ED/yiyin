@@ -148,14 +148,10 @@ export function getConfig(def = false) {
     Object.assign(_config, normalizeConf(_config))
   }
 
-  if (import.meta.env.DEV) {
-    _config.cacheDir = path.join(_config.output, '.catch')
-  }
-
+  // 缓存目录始终使用系统临时目录（DefaultConfig.cacheDir），不在输出目录下创建 .catch，避免污染照片文件夹
   if (!fs.existsSync(_config.output)) {
     tryCatch(() => fs.mkdirSync(_config.output, { recursive: true }), null, () => {
       _config.output = DefaultConfig.output
-      _config.cacheDir = path.join(_config.output, '.catch')
       fs.mkdirSync(_config.output, { recursive: true })
     })
   }
