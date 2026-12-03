@@ -68,4 +68,14 @@ export interface Exif {
    * 白平衡
    */
   WhiteBalance: string
+
+  /**
+   * 标题 (XMP dc:title / XPTitle / IPTC ObjectName / ImageDescription)
+   */
+  Title: string
+
+  /**
+   * 地点 (XMP iptcCore:Location / IPTC Sub-location / City)
+   */
+  Place: string
 }

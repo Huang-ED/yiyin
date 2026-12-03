@@ -97,6 +97,8 @@ export class ExifTool {
       WhiteBalance: record.WhiteBalance || '',
       ExposureProgram: record.ExposureProgram || '',
       MeteringMode: record.MeteringMode || '',
+      Title: record.Title || record.XPTitle || record.ObjectName || record.ImageDescription || '',
+      Place: record.Location || record['Sub-location'] || record.City || '',
     }
 
     if (exif.ExposureTime.includes('undef')) {
@@ -189,6 +191,8 @@ export class ExifTool {
       WhiteBalance: record.WhiteBalance || '',
       ExposureProgram: record.ExposureProgram || '',
       MeteringMode: '',
+      Title: record.ImageDescription || '',
+      Place: '',
     }
 
     if (exif.ExposureTime && !Number.isNaN(+exif.ExposureTime) && +exif.ExposureTime < 1) {

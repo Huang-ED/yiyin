@@ -120,4 +120,18 @@ export class ExifBase {
   WhiteBalance() {
     return this.exif.WhiteBalance
   }
+
+  /**
+   * 标题
+   */
+  Title() {
+    return this.exif.Title || ''
+  }
+
+  /**
+   * 地点
+   */
+  Place() {
+    return this.exif.Place || ''
+  }
 }
