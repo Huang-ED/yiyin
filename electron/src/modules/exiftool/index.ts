@@ -62,7 +62,8 @@ export class ExifTool {
   }
 
   private exiftoolParse(): Exif {
-    const res = execSync(`"${paths.exiftool}" "${this.path}"`)
+    // 通过 stdin 以 UTF-8 参数文件传入路径，避免 Windows 下含中文等非 ANSI 字符的路径被 exiftool 识别为通配符而解析失败
+    const res = execSync(`"${paths.exiftool}" -charset filename=utf8 -@ -`, { input: this.path })
     const text = res.toString()
     const strList = text.split('\n')
     const kvList = strList.map((i) => {
